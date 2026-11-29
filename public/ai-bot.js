@@ -26,6 +26,29 @@
 			.replace(/'/g, '&#39;');
 	}
 
+	/**
+	 * NodeBB's default profile picture is a "user icon": a round badge with the
+	 * first letter of the name on one of twenty fixed colours, picked by the sum
+	 * of the name's character codes (src/user/data.js -> iconBackgrounds).
+	 * We reuse that exact palette and rule, so the bot's avatar looks like any
+	 * other member's default avatar on the forum.
+	 */
+	var AVATAR_COLORS = [
+		'#f44336', '#e91e63', '#9c27b0', '#673ab7', '#3f51b5', '#2196f3',
+		'#009688', '#1b5e20', '#33691e', '#827717', '#e65100', '#ff5722',
+		'#795548', '#607d8b', '#00bcd4', '#ffc107', '#8bc34a', '#9e9e9e',
+		'#004d40', '#ad1457',
+	];
+
+	function avatarColor(name) {
+		var text = String(name == null ? '' : name);
+		var sum = 0;
+		for (var i = 0; i < text.length; i += 1) {
+			sum += text.charCodeAt(i);
+		}
+		return AVATAR_COLORS[sum % AVATAR_COLORS.length];
+	}
+
 	require(['api', 'translator'], function (api, translator) {
 		var T = {
 			contribute: translator.translate('[[ai-bot:contribute]]'),
@@ -157,12 +180,14 @@
 				'</div>'
 				: '';
 
+			var avatarBg = avatarColor(state.title);
+
 			var root = document.createElement('div');
 			root.className = 'ai-bot';
 			root.innerHTML =
 				'<section class="ab-panel" hidden>' +
 					'<header class="ab-head">' +
-						'<div class="ab-avatar">🤖</div>' +
+						'<div class="ab-avatar" style="background-color: ' + esc(avatarBg) + '">🤖</div>' +
 						'<div class="ab-head-text">' +
 							'<div class="ab-title">' + esc(state.title) + '</div>' +
 							'<div class="ab-sub"><span class="ab-dot"></span>' + esc(state.subtitle) + '</div>' +
@@ -177,7 +202,7 @@
 						'<button class="ab-send" type="submit" aria-label="send">➤</button>' +
 					'</form>' +
 				'</section>' +
-				'<button type="button" class="ab-toggle" title="' + esc(state.title) + '" aria-label="' + esc(state.title) + '">🤖</button>';
+				'<button type="button" class="ab-toggle" style="background-color: ' + esc(avatarBg) + '" title="' + esc(state.title) + '" aria-label="' + esc(state.title) + '">🤖</button>';
 
 			document.body.appendChild(root);
 
