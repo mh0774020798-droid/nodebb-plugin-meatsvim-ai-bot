@@ -18,13 +18,28 @@ Built by [מעצבים טופ](https://meatsvim.top).
 
 ## Install
 
-**From the ACP:** `Extend → Plugins → Find Plugins`, search `ai-bot`, install, activate, then `Rebuild & Restart`.
+The plugin is **not published on npm yet**, so it does not show up in `ACP → Extend → Plugins → Find Plugins`. Install it from this repository:
 
-**From a Git URL:** in the ACP plugins page, install from `https://github.com/mh0774020798-droid/nodebb-plugin-meatsvim-ai-bot`.
+```bash
+cd /path/to/nodebb
+npm install github:mh0774020798-droid/nodebb-plugin-meatsvim-ai-bot
+./nodebb activate nodebb-plugin-meatsvim-ai-bot
+./nodebb build
+./nodebb restart
+```
+
+After that the plugin is listed in `ACP → Extend → Plugins` with a **Settings** (🔧) button, its settings page sits at `/admin/plugins/ai-bot`, and "פורום בוט" appears in the ACP sidebar under *Plugins*.
+
+### It does not appear?
+
+- `./nodebb build` must run **after** install/activate — without it the client script, the SCSS and the ACP template are never compiled, so no icon and no settings page.
+- The plugin has to be **active** in `ACP → Extend → Plugins` (the power button).
+- The side icon and the floating 🤖 button appear only for **logged-in members** (`app.user.uid`), never for guests and never inside the ACP.
+- If a theme hides `#main-nav`, the floating button stays available in the corner.
 
 ## Configure
 
-1. Open `ACP → Extend → Plugins → פורום בוט`.
+1. Open `ACP → Extend → Plugins → פורום בוט` (or `/admin/plugins/ai-bot`).
 2. In **מפתחות API ומודלים**, paste a Gemini API key (Google AI Studio) and press **הוסף מפתח** — the key is verified and its models are listed.
 3. Pick a provider and a model in **מודל AI**, then press **בדוק מודל**.
 4. Edit the guide and knowledge as needed, choose who may contribute and how many reputation points a contribution is worth.
