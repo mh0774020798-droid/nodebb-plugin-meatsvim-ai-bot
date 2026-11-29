@@ -1,1 +1,42 @@
-PLACEHOLDER
+{
+  "name": "nodebb-plugin-meatsvim-ai-bot",
+  "version": "1.1.2",
+  "description": "Forum bot for NodeBB members: side navigation icon, chat panel powered by Google Gemini (or any OpenAI-compatible API), a full Hebrew forum guide, auto-accepted knowledge contributions with reputation, and a daily validity check. Built by מעצבים טופ (meatsvim.top).",
+  "main": "library.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mh0774020798-droid/nodebb-plugin-meatsvim-ai-bot"
+  },
+  "homepage": "https://github.com/mh0774020798-droid/nodebb-plugin-meatsvim-ai-bot#readme",
+  "bugs": {
+    "url": "https://github.com/mh0774020798-droid/nodebb-plugin-meatsvim-ai-bot/issues"
+  },
+  "keywords": [
+    "nodebb",
+    "plugin",
+    "ai",
+    "chatbot",
+    "assistant",
+    "gemini",
+    "google",
+    "openai",
+    "hebrew",
+    "rtl"
+  ],
+  "author": "מעצבים טופ (https://meatsvim.top)",
+  "license": "MIT",
+  "nbbpm": {
+    "compatibility": "^3.2.0 || ^4.0.0"
+  },
+  "files": [
+    "library.js",
+    "lib",
+    "plugin.json",
+    "public",
+    "scss",
+    "templates",
+    "languages",
+    "README.md",
+    "LICENSE"
+  ]
+}
