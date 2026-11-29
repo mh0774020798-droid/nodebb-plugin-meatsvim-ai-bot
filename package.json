@@ -1,7 +1,7 @@
 {
   "name": "nodebb-plugin-meatsvim-ai-bot",
-  "version": "1.0.0",
-  "description": "A floating AI assistant for NodeBB members: usage guide, maintained knowledge, live forum data and staff-approved user contributions. Built by מעצבים טופ (meatsvim.top).",
+  "version": "1.1.0",
+  "description": "Forum bot for NodeBB members: side navigation icon, chat panel powered by Google Gemini (or any OpenAI-compatible API), a full Hebrew forum guide, auto-accepted knowledge contributions with reputation, and a daily validity check. Built by מעצבים טופ (meatsvim.top).",
   "main": "library.js",
   "repository": {
     "type": "git",
@@ -17,6 +17,8 @@
     "ai",
     "chatbot",
     "assistant",
+    "gemini",
+    "google",
     "openai",
     "hebrew",
     "rtl"
