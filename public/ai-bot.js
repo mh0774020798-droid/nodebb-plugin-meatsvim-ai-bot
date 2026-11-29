@@ -1,7 +1,7 @@
 'use strict';
 
 /*
- * AI Bot — floating assistant bubble for logged-in members.
+ * AI Bot — side navigation icon + chat panel for logged-in members.
  * Built by מעצבים טופ — https://meatsvim.top
  */
 
@@ -12,6 +12,8 @@
 
 	var HISTORY_LIMIT = 8;
 	var busy = false;
+	var state = null;
+	var ui = null;
 
 	function esc(value) {
 		return String(value == null ? '' : value)
@@ -28,8 +30,9 @@
 			contributeTitle: translator.translate('[[ai-bot:contribute-title]]'),
 			contributeContent: translator.translate('[[ai-bot:contribute-content]]'),
 			contributeSend: translator.translate('[[ai-bot:contribute-send]]'),
-			contributeNote: translator.translate('[[ai-bot:contribute-note]]'),
-			sentToStaff: translator.translate('[[ai-bot:sent-to-staff]]'),
+			accepted: translator.translate('[[ai-bot:contribute-accepted]]'),
+			rejected: translator.translate('[[ai-bot:contribute-rejected]]'),
+			points: translator.translate('[[ai-bot:contribute-points]]'),
 			errorUpstream: translator.translate('[[ai-bot:error-upstream]]'),
 			errorEmpty: translator.translate('[[ai-bot:error-contribute-empty]]'),
 		};
@@ -42,24 +45,90 @@
 			return message || T.errorUpstream;
 		}
 
-		api.get('/plugins/ai-bot/state').then(function (state) {
-			if (!state || !state.enabled || document.querySelector('.ai-bot')) {
+		function stateText(reason) {
+			var message = String(reason || '');
+			if (message.indexOf('[[') === 0) {
+				return translator.translate(message);
+			}
+			return message || T.rejected;
+		}
+
+		boot();
+
+		function boot() {
+			if (state) {
 				return;
 			}
-			mount(state);
-		}).catch(function () {
-			// the assistant is optional — stay silent when the state call fails
+			api.get('/plugins/ai-bot/state').then(function (data) {
+				if (!data || !data.enabled) {
+					return;
+				}
+				state = data;
+				mount();
+				attachNav();
+				if (/(?:^|[?&])ai-bot=open(?:&|$)/.test(window.location.search)) {
+					open();
+				}
+			}).catch(function () {
+				// the bot is optional — stay silent when the state call fails
+			});
+		}
+
+		/** Adds "פורום בוט" to the theme's side navigation. */
+		function attachNav() {
+			if (!state || document.getElementById('ab-nav-link')) {
+				return;
+			}
+			var list = document.querySelector('#main-nav')
+				|| document.querySelector('[component="navbar"] .navbar-nav')
+				|| document.querySelector('.sidebar-left .navbar-nav')
+				|| document.querySelector('nav .navbar-nav');
+			if (!list) {
+				return;
+			}
+
+			var item = document.createElement('li');
+			item.className = 'nav-item';
+			item.id = 'ab-nav-item';
+
+			var link = document.createElement('a');
+			link.id = 'ab-nav-link';
+			link.className = 'nav-link';
+			link.href = '#';
+			link.setAttribute('role', 'button');
+			link.setAttribute('title', state.title || 'פורום בוט');
+			link.setAttribute('aria-label', state.title || 'פורום בוט');
+			link.innerHTML = '<i class="fa fa-comments-o" aria-hidden="true"></i>'
+				+ '<span class="ab-nav-text">' + esc(state.title || 'פורום בוט') + '</span>';
+			link.addEventListener('click', function (event) {
+				event.preventDefault();
+				open();
+			});
+
+			item.appendChild(link);
+			list.appendChild(item);
+		}
+
+		$(window).on('action:ajaxify.end', function () {
+			boot();
+			attachNav();
 		});
 
-		function mount(state) {
+		function mount() {
+			if (document.querySelector('.ai-bot')) {
+				return;
+			}
+
 			var contrib = state.canContribute
 				? '<div class="ab-contrib" hidden>' +
-					'<div class="ab-note">' + esc(T.contribute) + '</div>' +
+					'<div class="ab-note">' + esc(T.contribute) +
+						(state.repPerToken ? ' · <span class="ab-rep-inline">+' + esc(state.repPerToken) + '</span> ' + esc(T.points) : '') +
+					'</div>' +
 					'<input class="form-control form-control-sm ab-contrib-title" type="text" maxlength="120" placeholder="' + esc(T.contributeTitle) + '">' +
-					'<textarea class="form-control form-control-sm ab-contrib-content" rows="2" maxlength="4000" placeholder="' + esc(T.contributeContent) + '"></textarea>' +
-					'<div class="d-flex align-items-center gap-2">' +
+					'<textarea class="form-control form-control-sm ab-contrib-content" rows="3" maxlength="4000" placeholder="' + esc(T.contributeContent) + '"></textarea>' +
+					'<div class="d-flex align-items-center gap-2 flex-wrap">' +
 						'<button type="button" class="btn btn-sm btn-primary ab-contrib-send">' + esc(T.contributeSend) + '</button>' +
-						'<span class="ab-note ab-contrib-status">' + esc(T.contributeNote) + '</span>' +
+						'<span class="ab-note ab-contrib-status"></span>' +
 					'</div>' +
 				'</div>'
 				: '';
@@ -72,7 +141,7 @@
 						'<div class="ab-avatar">🤖</div>' +
 						'<div class="ab-head-text">' +
 							'<div class="ab-title">' + esc(state.title) + '</div>' +
-							'<div class="ab-sub">' + esc(state.subtitle) + '</div>' +
+							'<div class="ab-sub"><span class="ab-dot"></span>' + esc(state.subtitle) + '</div>' +
 						'</div>' +
 						(state.canContribute ? '<button type="button" class="ab-close ab-contrib-open" title="' + esc(T.contribute) + '" aria-label="' + esc(T.contribute) + '">✎</button>' : '') +
 						'<button type="button" class="ab-close ab-hide" aria-label="×">×</button>' +
@@ -96,6 +165,9 @@
 			var contribBox = root.querySelector('.ab-contrib');
 			var history = [];
 			var greeted = false;
+
+			ui = { root: root, open: open, close: close };
+			panel.__ab = { body: body, input: input, history: history };
 
 			function add(role, text) {
 				var node = document.createElement('div');
@@ -187,15 +259,26 @@
 						return;
 					}
 
+					var button = contribBox.querySelector('.ab-contrib-send');
+					button.disabled = true;
 					api.post('/plugins/ai-bot/contribute', {
 						title: title.value.trim(),
 						content: content.value.trim(),
-					}).then(function () {
-						title.value = '';
-						content.value = '';
-						status.textContent = T.sentToStaff;
+					}).then(function (response) {
+						if (response && response.accepted) {
+							title.value = '';
+							content.value = '';
+							status.textContent = T.accepted + (response.points ? ' · +' + response.points + ' ' + T.points : '');
+							if (typeof response.reputation === 'number') {
+								state.reputation = response.reputation;
+							}
+						} else {
+							status.textContent = stateText(response && response.reason);
+						}
 					}).catch(function (err) {
 						status.textContent = errorText(err);
+					}).then(function () {
+						button.disabled = false;
 					});
 				});
 			}
