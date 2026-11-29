@@ -24,17 +24,17 @@ jobs:
 
       - name: Publish to npm (NPM_TOKEN secret, or trusted publishing if the package already exists)
         env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           NAME=$(node -p "require('./package.json').name")
           VERSION=$(node -p "require('./package.json').version")
           if [ -n "$NPM_TOKEN" ]; then
             echo "Publishing $NAME@$VERSION with the NPM_TOKEN secret"
-            npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
             npm publish --access public
           else
             echo "No NPM_TOKEN secret: falling back to trusted publishing (the package must already exist on npm)"
-            npm config delete //registry.npmjs.org/:_authToken || true
+            rm -f .npmrc
             npm publish --access public --provenance
           fi
 
