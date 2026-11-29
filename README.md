@@ -8,6 +8,7 @@ Built by [מעצבים טופ](https://meatsvim.top).
 
 - **Side icon** — "פורום בוט" is added to the theme's navigation for every logged-in member and opens the chat panel. It is also offered as an optional item in `ACP → Appearance → Navigation`.
 - **Chat panel** — wide panel (680px) that follows the active theme's Bootstrap variables, with greeting, typing indicator and history.
+- **Avatar in the forum's own style** — the bot's picture is drawn like NodeBB's default profile picture (the core "user icon"): a round badge in white on one of the twenty colours of that same palette, picked by the same rule (sum of the name's character codes), so it never looks foreign next to members' default avatars.
 - **Google Gemini** — model list per key, model picking from the ACP, automatic key rotation, and a one-click model test. OpenAI-compatible APIs still work.
 - **API key management** — add, test, remove and re-check keys in the ACP. Each key shows its status and the models it can use; only masked values are sent to the browser.
 - **Full forum guide** — default guide based on the guide by "מתחיל-מומחה" from [מתמחים טופ](https://mitmachim.top/topic/7036) and its updated version on [בינה טופ](https://bina.top/topic/5): navigation bar, topic/post tools, Markdown, profile, reputation, permissions and community rules. Fully editable in the ACP.
@@ -18,11 +19,11 @@ Built by [מעצבים טופ](https://meatsvim.top).
 
 ## Install
 
-The plugin is **not published on npm yet**, so it does not show up in `ACP → Extend → Plugins → Find Plugins`. Install it from this repository:
+Install from npm (or, until the package is published, from this repository):
 
 ```bash
 cd /path/to/nodebb
-npm install github:mh0774020798-droid/nodebb-plugin-meatsvim-ai-bot
+npm install nodebb-plugin-meatsvim-ai-bot
 ./nodebb activate nodebb-plugin-meatsvim-ai-bot
 ./nodebb build
 ./nodebb restart
