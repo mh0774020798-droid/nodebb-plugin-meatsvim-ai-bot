@@ -1,6 +1,6 @@
 {
   "name": "nodebb-plugin-meatsvim-ai-bot",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Forum bot for NodeBB members: side navigation icon, chat panel powered by Google Gemini (or any OpenAI-compatible API), a full Hebrew forum guide, auto-accepted knowledge contributions with reputation, and a daily validity check. Built by מעצבים טופ (meatsvim.top).",
   "main": "library.js",
   "repository": {

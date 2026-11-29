@@ -4,6 +4,7 @@
   "description": "Forum bot (Gemini) for logged-in members: side navigation icon, chat panel, forum guide, user knowledge contributions with reputation and a daily validity check.",
   "url": "https://github.com/mh0774020798-droid/nodebb-plugin-meatsvim-ai-bot",
   "library": "./library.js",
+  "settingsRoute": "/admin/plugins/ai-bot",
   "hooks": [
     { "hook": "static:app.load", "method": "init" },
     { "hook": "static:api.routes", "method": "addRoutes" },
