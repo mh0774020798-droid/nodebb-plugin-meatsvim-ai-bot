@@ -1,17 +1,20 @@
-# AI Bot for NodeBB
+# פורום בוט (AI Bot) for NodeBB
 
-A floating assistant for **logged-in members only**: a usage guide the staff maintains in the ACP, backed by short knowledge entries and live forum data (categories, recent topics).
+A forum bot for **logged-in members**: a side-navigation icon and a floating panel powered by **Google Gemini** (or any OpenAI-compatible API), grounded in a full Hebrew forum guide, staff knowledge and live forum data.
 
 Built by [מעצבים טופ](https://meatsvim.top).
 
 ## Features
 
-- Floating bubble (bottom-left, RTL-aware) that follows the active theme's Bootstrap variables.
-- Answers are grounded in the guide + knowledge entries + optional forum snapshot; when something is not covered it says so and points to the staff.
-- ACP page (`Extend → Plugins → AI Bot`) to configure: enable, titles/welcome, OpenAI-compatible API key/model/base URL, temperature, max tokens, hourly rate limit, extra instructions, forum-data toggle, and the full Markdown guide.
-- Extra knowledge entries (title + content) managed from the ACP.
-- User contributions: members of the selected groups (and admins) can suggest knowledge from the bubble; suggestions wait in **Contributions** for staff approval.
-- Per-user rate limiting.
+- **Side icon** — "פורום בוט" is added to the theme's navigation for every logged-in member and opens the chat panel. It is also offered as an optional item in `ACP → Appearance → Navigation`.
+- **Chat panel** — wide panel (680px) that follows the active theme's Bootstrap variables, with greeting, typing indicator and history.
+- **Google Gemini** — model list per key, model picking from the ACP, automatic key rotation, and a one-click model test. OpenAI-compatible APIs still work.
+- **API key management** — add, test, remove and re-check keys in the ACP. Each key shows its status and the models it can use; only masked values are sent to the browser.
+- **Full forum guide** — default guide based on the guide by "מתחיל-מומחה" from [מתמחים טופ](https://mitmachim.top/topic/7036) and its updated version on [בינה טופ](https://bina.top/topic/5): navigation bar, topic/post tools, Markdown, profile, reputation, permissions and community rules. Fully editable in the ACP.
+- **Member contributions** — every logged-in member (configurable groups) can add knowledge from the panel. Contributions are **accepted automatically** after a quality check (length, substance, spam, duplicates) and grant **1 reputation point** each.
+- **Daily validity check** — once a day the plugin re-validates every contribution and raises or lowers the author's reputation accordingly, then re-checks every API key. It can also be run on demand from the ACP.
+- **Staff control** — the ACP lists every entry with author, validity and points; removing an entry reverts the reputation it granted.
+- Per-user hourly rate limit.
 
 ## Install
 
@@ -21,12 +24,17 @@ Built by [מעצבים טופ](https://meatsvim.top).
 
 ## Configure
 
-1. Open `ACP → Extend → Plugins → AI Bot`.
-2. Paste your API key (kept on the server, never sent to the browser), base URL and model.
-3. Edit the guide and add knowledge entries as needed.
-4. Save, then `Rebuild & Restart`.
+1. Open `ACP → Extend → Plugins → פורום בוט`.
+2. In **מפתחות API ומודלים**, paste a Gemini API key (Google AI Studio) and press **הוסף מפתח** — the key is verified and its models are listed.
+3. Pick a provider and a model in **מודל AI**, then press **בדוק מודל**.
+4. Edit the guide and knowledge as needed, choose who may contribute and how many reputation points a contribution is worth.
+5. Save, then `Rebuild & Restart`.
 
-Without a key the bubble still opens but chat answers with a "not configured" message.
+Without a key the panel still opens but answers with a "not configured" message.
+
+## Reputation
+
+Reputation is stored in NodeBB's `users:reputation` sorted set, so it is the same counter shown on profiles. It never drops below zero.
 
 ## Compatibility
 
