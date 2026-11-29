@@ -6,7 +6,7 @@
  */
 
 (function () {
-	if (typeof window === 'undefined' || !window.app || !app.user || !app.user.uid || app.inAdmin) {
+	if (typeof window === 'undefined' || !window.app || app.inAdmin) {
 		return;
 	}
 
@@ -14,6 +14,8 @@
 	var busy = false;
 	var state = null;
 	var ui = null;
+	var navTries = 0;
+	var booting = false;
 
 	function esc(value) {
 		return String(value == null ? '' : value)
@@ -55,11 +57,17 @@
 
 		boot();
 
+		/**
+		 * This script can run before NodeBB fills `app.user`, so the logged-in
+		 * check belongs here (retried) and never at load time.
+		 */
 		function boot() {
-			if (state) {
+			if (state || booting || !app.user || !app.user.uid) {
 				return;
 			}
+			booting = true;
 			api.get('/plugins/ai-bot/state').then(function (data) {
+				booting = false;
 				if (!data || !data.enabled) {
 					return;
 				}
@@ -70,7 +78,8 @@
 					open();
 				}
 			}).catch(function () {
-				// the bot is optional — stay silent when the state call fails
+				// the bot is optional — stay silent and retry on the next event
+				booting = false;
 			});
 		}
 
@@ -82,8 +91,15 @@
 			var list = document.querySelector('#main-nav')
 				|| document.querySelector('[component="navbar"] .navbar-nav')
 				|| document.querySelector('.sidebar-left .navbar-nav')
+				|| document.querySelector('#main-nav ul')
 				|| document.querySelector('nav .navbar-nav');
 			if (!list) {
+				// themes differ (and sidebars can render late) — try again, but the
+				// floating button below is always available anyway.
+				if (navTries < 20) {
+					navTries += 1;
+					window.setTimeout(attachNav, 300);
+				}
 				return;
 			}
 
@@ -112,6 +128,14 @@
 		$(window).on('action:ajaxify.end', function () {
 			boot();
 			attachNav();
+		});
+
+		// The first ajaxify may have finished before this script was evaluated.
+		[300, 900, 2000, 4000].forEach(function (delay) {
+			window.setTimeout(function () {
+				boot();
+				attachNav();
+			}, delay);
 		});
 
 		function mount() {
